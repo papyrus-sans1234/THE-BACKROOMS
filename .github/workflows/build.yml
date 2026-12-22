@@ -1,0 +1,136 @@
+
+name: Build BACKROOMS APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Download repository
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Install Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # 3. Install Java
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # 4. Install Android SDK
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      # 5. Install Capacitor dependencies
+      - name: Install dependencies
+        run: npm install
+
+      # 6. Copy game files into the app
+      - name: Prepare game files
+        run: |
+          mkdir -p www
+
+          rsync -av \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='node_modules/' \
+            --exclude='android/' \
+            --exclude='www/' \
+            --exclude='package.json' \
+            --exclude='package-lock.json' \
+            --exclude='capacitor.config.json' \
+            ./ www/
+
+      # 7. Configure Capacitor
+      - name: Configure Capacitor
+        run: |
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.andabhurjigames.backrooms",
+            "appName": "BACKROOMS: NO WAY OUT",
+            "webDir": "www"
+          }
+          EOF
+
+      # 8. Generate Android project
+      - name: Add Android platform
+        run: npx cap add android
+
+      # 9. Lock orientation to landscape
+      - name: Lock landscape orientation
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          path = Path("android/app/src/main/AndroidManifest.xml")
+          content = path.read_text()
+
+          pattern = re.compile(
+              r'<activity\b(?=[^>]*\bandroid:name=["\']\.MainActivity["\'])[^>]*>',
+              re.DOTALL
+          )
+
+          match = pattern.search(content)
+
+          if not match:
+              raise SystemExit("MainActivity not found!")
+
+          tag = match.group(0)
+
+          tag = re.sub(
+              r'\s+android:screenOrientation="[^"]*"',
+              '',
+              tag
+          )
+
+          tag = tag[:-1] + ' android:screenOrientation="landscape">'
+
+          content = content[:match.start()] + tag + content[match.end():]
+
+          path.write_text(content)
+
+          print("Landscape orientation enabled!")
+          PY
+
+      # 10. Prepare custom icon
+      - name: Prepare app icon
+        run: |
+          mkdir -p assets
+          cp icon.png assets/icon.png
+
+      # 11. Generate Android icons
+      - name: Generate app icons
+        run: |
+          npx --yes @capacitor/assets generate --android --assetPath assets
+
+      # 12. Sync Capacitor
+      - name: Sync Android
+        run: npx cap sync android
+
+      # 13. Build APK
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      # 14. Upload APK
+      - name: Upload BACKROOMS APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BACKROOMS-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
