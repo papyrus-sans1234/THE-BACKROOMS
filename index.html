@@ -1,0 +1,42 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BACKROOMS: NO WAY OUT</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="gameContainer"></div>
+
+    <div id="crosshair">+</div>
+
+    <div id="hud">
+        <div>BACKROOMS <span>LEVEL 0</span></div>
+        <div id="status">STATUS: EXPLORING</div>
+    </div>
+
+    <div id="startScreen" class="screen">
+        <h1>BACKROOMS</h1>
+        <h2>NO WAY OUT</h2>
+        <p>You don't remember how you got here.</p>
+        <button id="startButton">Enter The backROOMS</button>
+        <p class="small">WASD: Move | SHIFT: Sprint | SPACE: Jump | ESC: Pause</p>
+    </div>
+
+    <div id="pauseScreen" class="screen hidden">
+        <h1>PAUSED</h1>
+        <h2>your CHARActer and the world is paused</h2>
+        <button id="resumeButton">RESUME</button>
+        <p class="small">spot the reference,my friend.</p>
+    </div>
+
+    <div id="loadingScreen">
+        LOADING.....
+    </div>
+
+    <script type="module" src="main.js"></script>
+</body>
+</html>
