@@ -51,8 +51,6 @@ function room(grid, x1, z1, x2, z2, doors = []) {
 }
 
 function finishMap(grid) {
-    // Guaranteed fixed route from the starting area to the exit.
-    // The rest of each map keeps its own architecture.
     for (let x = 1; x <= 18; x++) grid[1][x] = ".";
     for (let z = 1; z <= 18; z++) grid[z][18] = ".";
 
@@ -64,7 +62,6 @@ function finishMap(grid) {
 
 // ==========================================
 // LEVEL 0 — THE LOBBY
-// ORIGINAL LAYOUT PRESERVED
 // ==========================================
 
 const LEVEL_0 = [
@@ -93,18 +90,15 @@ const LEVEL_0 = [
 
 // ==========================================
 // LEVEL 1 — HABITABLE ZONE
-// WAREHOUSE WITH STORAGE ROOMS
 // ==========================================
 
 function buildHabitableZone() {
     const g = emptyGrid();
 
-    // Large warehouse divisions
     horizontal(g, 5, 2, 17, [5, 6, 13, 14]);
     horizontal(g, 11, 2, 17, [3, 4, 10, 11, 16]);
     horizontal(g, 16, 2, 17, [7, 8, 14, 15]);
 
-    // Storage room dividers
     vertical(g, 5, 2, 4, [3]);
     vertical(g, 9, 6, 10, [8]);
     vertical(g, 14, 6, 10, [7, 10]);
@@ -112,7 +106,6 @@ function buildHabitableZone() {
     vertical(g, 11, 12, 15, [14]);
     vertical(g, 16, 12, 15, [13]);
 
-    // Smaller storage enclosures
     room(g, 2, 7, 4, 10, ["left8"]);
     room(g, 12, 2, 17, 4, ["bottom14"]);
     room(g, 7, 12, 9, 15, ["top8"]);
@@ -122,13 +115,11 @@ function buildHabitableZone() {
 
 // ==========================================
 // LEVEL 2 — PIPE DREAMS
-// NARROW, WINDING MAINTENANCE CORRIDORS
 // ==========================================
 
 function buildPipeDreams() {
     const g = emptyGrid();
 
-    // Long horizontal corridor dividers
     horizontal(g, 3, 2, 17, [3]);
     horizontal(g, 6, 2, 17, [15]);
     horizontal(g, 9, 2, 17, [5]);
@@ -136,7 +127,6 @@ function buildPipeDreams() {
     horizontal(g, 15, 2, 17, [8]);
     horizontal(g, 18, 2, 17, [13]);
 
-    // Alternating vertical passages
     vertical(g, 4, 4, 8, [7]);
     vertical(g, 8, 2, 5, [4]);
     vertical(g, 12, 7, 11, [9]);
@@ -146,7 +136,6 @@ function buildPipeDreams() {
     vertical(g, 11, 12, 17, [16]);
     vertical(g, 15, 13, 17, [14]);
 
-    // Pipe-room barriers
     horizontal(g, 4, 9, 11, []);
     horizontal(g, 8, 6, 10, [8]);
     horizontal(g, 13, 12, 14, [13]);
@@ -157,25 +146,21 @@ function buildPipeDreams() {
 
 // ==========================================
 // LEVEL 3 — ELECTRICAL STATION
-// LARGE MACHINERY CHAMBERS
 // ==========================================
 
 function buildElectricalStation() {
     const g = emptyGrid();
 
-    // Main chamber divisions
     room(g, 2, 3, 8, 8, ["top4", "right5"]);
     room(g, 11, 3, 18, 8, ["top15", "left6"]);
     room(g, 2, 11, 8, 18, ["left14", "bottom5"]);
     room(g, 11, 11, 18, 18, ["right14", "bottom15"]);
 
-    // Machinery islands
     room(g, 4, 5, 6, 7, ["top5"]);
     room(g, 13, 5, 16, 6, ["bottom14"]);
     room(g, 4, 13, 6, 16, ["right14"]);
     room(g, 13, 13, 16, 16, ["top14"]);
 
-    // Additional electrical partitions
     vertical(g, 9, 3, 17, [4, 8, 12, 16]);
     horizontal(g, 9, 3, 17, [5, 9, 14]);
     horizontal(g, 19, 2, 17, [5, 12]);
@@ -323,19 +308,20 @@ export function createLevel(scene, levelIndex = 0) {
 
     const walls = [];
 
-    const wallMaterial = new THREE.MeshStandardMaterial({
+    // BASIC MATERIALS: TEST FOR MOBILE GREEN TINT
+    const wallMaterial = new THREE.MeshBasicMaterial({
         color: level.wallColor,
-        roughness: 0.95
+        fog: true
     });
 
-    const floorMaterial = new THREE.MeshStandardMaterial({
+    const floorMaterial = new THREE.MeshBasicMaterial({
         color: level.floorColor,
-        roughness: 1
+        fog: true
     });
 
-    const ceilingMaterial = new THREE.MeshStandardMaterial({
+    const ceilingMaterial = new THREE.MeshBasicMaterial({
         color: level.ceilingColor,
-        roughness: 0.9
+        fog: true
     });
 
     // FLOOR
@@ -401,7 +387,6 @@ export function createLevel(scene, levelIndex = 0) {
         for (let x = 0; x < mapWidth; x++) {
             if (map[z][x] !== ".") continue;
 
-            // Different spacing for each level.
             const spacing = levelIndex === 0 ? 3 :
                 levelIndex === 1 ? 5 :
                 levelIndex === 2 ? 7 : 4;
