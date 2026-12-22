@@ -16,28 +16,30 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 2. Install Node.js
+      # 2. Setup Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
 
-      # 3. Install Java
+      # 3. Setup Java
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
 
-      # 4. Install Android SDK
+      # 4. Setup Android SDK
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
 
-      # 5. Install Capacitor dependencies
+      # 5. Install dependencies
       - name: Install dependencies
         run: npm install
 
-      # 6. Copy game files into the app
+      # 6. Prepare game files
       - name: Prepare game files
         run: |
           mkdir -p www
@@ -68,7 +70,7 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
-      # 9. Lock orientation to landscape
+      # 9. Lock landscape orientation
       - name: Lock landscape orientation
         run: |
           python3 - <<'PY'
@@ -101,11 +103,10 @@ jobs:
           content = content[:match.start()] + tag + content[match.end():]
 
           path.write_text(content)
-
           print("Landscape orientation enabled!")
           PY
 
-      # 10. Prepare custom icon
+      # 10. Prepare icon
       - name: Prepare app icon
         run: |
           mkdir -p assets
@@ -114,7 +115,7 @@ jobs:
       # 11. Generate Android icons
       - name: Generate app icons
         run: |
-          npx --yes @capacitor/assets generate --android --assetPath assets
+          npx --yes @capacitor/assets@3.0.5 generate --android --assetPath assets
 
       # 12. Sync Capacitor
       - name: Sync Android
